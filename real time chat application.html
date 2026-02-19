@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Chat Application - Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6c47ff;
+    --purple-dark: #4a28d4;
+    --purple-light: #a78bfa;
+    --bg: #0a0a12;
+    --bg2: #11112a;
+    --card: #14142e;
+    --card-border: #2a2a5a;
+    --text: #e8e8ff;
+    --muted: #8888bb;
+    --accent: #ff6b9d;
+    --green: #22d3a5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,18,0.85);
+    backdrop-filter: blur(16px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--purple-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-btn {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-btn:hover { background: var(--purple-dark); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(108,71,255,0.25) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    pointer-events: none;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.7; transform: translate(-50%, -55%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -55%) scale(1.08); }
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(108,71,255,0.15);
+    border: 1px solid rgba(108,71,255,0.35);
+    color: var(--purple-light);
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge span { color: var(--green); }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 800px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--purple-light) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 540px;
+    margin: 1.5rem auto 2.5rem;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--purple);
+    color: #fff;
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(108,71,255,0.4);
+  }
+  .btn-primary:hover { background: var(--purple-dark); transform: translateY(-2px); box-shadow: 0 0 40px rgba(108,71,255,0.6); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--purple-light); color: var(--purple-light); }
+
+  /* ─── CHAT MOCKUP ─── */
+  .mockup-wrap {
+    margin: 4rem auto 0;
+    max-width: 720px;
+    width: 90%;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .chat-window {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px rgba(108,71,255,0.1);
+  }
+
+  .chat-header {
+    background: var(--bg2);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .traffic-lights { display: flex; gap: 0.4rem; }
+  .tl { width: 12px; height: 12px; border-radius: 50%; }
+  .tl-r { background: #ff5f57; }
+  .tl-y { background: #febc2e; }
+  .tl-g { background: #28c840; }
+
+  .chat-header-info { margin-left: 0.5rem; }
+  .chat-header-info strong { font-size: 0.9rem; font-family: 'Syne', sans-serif; }
+  .online-status { font-size: 0.75rem; color: var(--green); display: flex; align-items: center; gap: 0.3rem; margin-top: 2px; }
+  .online-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; display: inline-block; animation: blink 1.5s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .chat-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; height: 280px; overflow: hidden; }
+
+  .msg { display: flex; gap: 0.75rem; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .bubble {
+    max-width: 70%; padding: 0.65rem 1rem; border-radius: 18px;
+    font-size: 0.9rem; line-height: 1.5;
+  }
+  .bubble.other { background: var(--bg2); border: 1px solid var(--card-border); color: var(--text); border-bottom-left-radius: 4px; }
+  .bubble.mine { background: var(--purple); color: #fff; border-bottom-right-radius: 4px; }
+
+  .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 0.65rem 1rem; background: var(--bg2); border: 1px solid var(--card-border); border-radius: 18px; border-bottom-left-radius: 4px; width: fit-content; }
+  .typing-dot { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: tdot 1.4s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes tdot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .chat-input {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 1rem 1.5rem; border-top: 1px solid var(--card-border); background: var(--bg2);
+  }
+  .chat-input input {
+    flex: 1; background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 50px; padding: 0.6rem 1.2rem; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
+  }
+  .chat-input input::placeholder { color: var(--muted); }
+  .send-btn {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--purple);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .send-btn:hover { background: var(--purple-dark); }
+
+  /* ─── FEATURES ─── */
+  .features {
+    padding: 6rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--purple-light);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .features-intro { text-align: center; margin-bottom: 4rem; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .feature-card:hover {
+    border-color: rgba(108,71,255,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(108,71,255,0.15);
+    border: 1px solid rgba(108,71,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+  }
+
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+
+  /* ─── TECH STACK ─── */
+  .tech {
+    background: linear-gradient(180deg, transparent 0%, var(--bg2) 20%, var(--bg2) 80%, transparent 100%);
+    padding: 6rem 4rem;
+  }
+
+  .tech-inner { max-width: 1200px; margin: 0 auto; }
+  .tech-intro { text-align: center; margin-bottom: 3rem; }
+
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+
+  .tech-pill {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.3rem;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1.25rem 2rem;
+    transition: all 0.2s;
+    min-width: 140px;
+  }
+  .tech-pill:hover {
+    border-color: var(--purple);
+    background: rgba(108,71,255,0.08);
+    transform: translateY(-3px);
+  }
+
+  .tech-pill .t-icon { font-size: 1.75rem; margin-bottom: 0.25rem; }
+  .tech-pill .t-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+  .tech-pill .t-desc { font-size: 0.75rem; color: var(--muted); }
+
+  /* ─── CTA ─── */
+  .cta {
+    text-align: center;
+    padding: 7rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(108,71,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .cta p { color: var(--muted); font-size: 1.05rem; margin-bottom: 2.5rem; max-width: 500px; margin-left: auto; margin-right: auto; position: relative; }
+
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted); font-size: 0.85rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .features, .tech { padding: 4rem 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⚡ ChatFlow</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#docs">Docs</a></li>
+  </ul>
+  <button class="nav-btn">Get Started →</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge">● <span>Live Demo</span> · Real-time WebSocket communication</div>
+  <h1>Real-Time Chat<br><span class="grad">Built for Speed</span></h1>
+  <p class="hero-sub">A full-stack chat application with instant messaging, private rooms, typing indicators, and secure JWT authentication.</p>
+  <div class="hero-btns">
+    <a href="#features" class="btn-primary">Explore Features</a>
+    <a href="#stack" class="btn-outline">View Documentation</a>
+  </div>
+
+  <div class="mockup-wrap">
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="traffic-lights">
+          <div class="tl tl-r"></div>
+          <div class="tl tl-y"></div>
+          <div class="tl tl-g"></div>
+        </div>
+        <div class="chat-header-info">
+          <strong># general</strong>
+          <div class="online-status"><span class="online-dot"></span>42 members online</div>
+        </div>
+      </div>
+      <div class="chat-body">
+        <div class="msg">
+          <div class="avatar" style="background:rgba(108,71,255,0.3);color:#a78bfa;">AL</div>
+          <div class="bubble other">Hey! Just joined the room 👋</div>
+        </div>
+        <div class="msg me">
+          <div class="avatar" style="background:rgba(255,107,157,0.3);color:#ff6b9d;">ME</div>
+          <div class="bubble mine">Welcome! Built with Socket.io for instant delivery 🚀</div>
+        </div>
+        <div class="msg">
+          <div class="avatar" style="background:rgba(34,211,165,0.2);color:#22d3a5;">BK</div>
+          <div class="bubble other">Does it support private conversations?</div>
+        </div>
+        <div class="msg me">
+          <div class="avatar" style="background:rgba(255,107,157,0.3);color:#ff6b9d;">ME</div>
+          <div class="bubble mine">Yes! DMs, group rooms, typing indicators — everything ✨</div>
+        </div>
+        <div class="msg">
+          <div class="avatar" style="background:rgba(108,71,255,0.3);color:#a78bfa;">AL</div>
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input">
+        <input type="text" placeholder="Type a message..." />
+        <button class="send-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="features-intro">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything you need<br>in a modern chat app</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <h3>Authentication & Authorization</h3>
+      <p>Secure JWT-based authentication with password hashing. Users can create accounts and login securely.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <h3>Real-Time Messaging</h3>
+      <p>Instant message delivery using WebSocket technology. Messages appear instantly without page refresh.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏠</div>
+      <h3>Chat Rooms</h3>
+      <p>Create and join multiple chat rooms. Organize conversations by topics or groups.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👥</div>
+      <h3>User Presence</h3>
+      <p>See who's online in real-time. Know when users join or leave chat rooms.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✍️</div>
+      <h3>Typing Indicators</h3>
+      <p>See when other users are typing a message. Enhances the chat experience greatly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <h3>Chat History</h3>
+      <p>All messages are stored in MongoDB. Access previous conversations anytime.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Notifications</h3>
+      <p>Real-time notifications for user join/leave events and important messages.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Private Conversations</h3>
+      <p>Initiate private one-on-one conversations with other users securely.</p>
+    </div>
+  </div>
+</section>
+
+<section class="tech" id="stack">
+  <div class="tech-inner">
+    <div class="tech-intro">
+      <div class="section-label">Technology Stack</div>
+      <h2 class="section-title">Built with modern,<br>battle-tested tools</h2>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-pill">
+        <div class="t-icon">🟢</div>
+        <div class="t-name">Node.js & Express</div>
+        <div class="t-desc">Backend server and API</div>
+      </div>
+      <div class="tech-pill">
+        <div class="t-icon">⚡</div>
+        <div class="t-name">Socket.io</div>
+        <div class="t-desc">WebSocket communication</div>
+      </div>
+      <div class="tech-pill">
+        <div class="t-icon">🍃</div>
+        <div class="t-name">MongoDB</div>
+        <div class="t-desc">Database for persistence</div>
+      </div>
+      <div class="tech-pill">
+        <div class="t-icon">🔑</div>
+        <div class="t-name">JWT</div>
+        <div class="t-desc">Authentication & security</div>
+      </div>
+      <div class="tech-pill">
+        <div class="t-icon">🎨</div>
+        <div class="t-name">HTML/CSS/JS</div>
+        <div class="t-desc">Modern frontend interface</div>
+      </div>
+      <div class="tech-pill">
+        <div class="t-icon">🔒</div>
+        <div class="t-name">bcryptjs</div>
+        <div class="t-desc">Password encryption</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Ready to Get Started?</h2>
+  <p>Follow the instructions in README.md to set up and run the application locally.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-primary">View Documentation</a>
+    <a href="#" class="btn-outline">GitHub Repository</a>
+  </div>
+</section>
+
+<footer>
+  <div>⚡ ChatFlow · Real-Time Chat Application</div>
+  <div>Built with Node.js · Socket.io · MongoDB</div>
+</footer>
+
+</body>
+</html>
